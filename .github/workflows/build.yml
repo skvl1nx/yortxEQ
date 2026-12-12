@@ -1,0 +1,22 @@
+name: Build VST3
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip
+        shell: pwsh
+        run: Get-ChildItem -Filter *.zip | ForEach-Object { Expand-Archive -Path $_.FullName -DestinationPath . -Force }
+      - name: Configure
+        working-directory: MultiFxYortx
+        run: cmake -B build -A x64
+      - name: Build
+        working-directory: MultiFxYortx
+        run: cmake --build build --config Release --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MultiFxYortx-VST3
+          path: MultiFxYortx/build/MultiFxYortx_artefacts/Release/VST3/
